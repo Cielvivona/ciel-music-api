@@ -241,4 +241,4 @@ Ciel Vivona
 
 Productor musical y estudiante de desarrollo Full Stack.
 
-Proyecto académico - BIOS 2026.
+Proyecto académico - BIOS 2026. Prof MajoMaken 
