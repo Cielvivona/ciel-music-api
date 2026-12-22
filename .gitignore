@@ -21,3 +21,6 @@ skills-lock.json
 
 # Logs
 *.log
+
+# Accidental local file
+/on

@@ -17,6 +17,12 @@ export const consultarArtistas = async (req, res) => {
   } catch (error) {
     console.error(error.message);
 
+    if ([429, 503].includes(error.status)) {
+      return res.status(503).json({
+        error: "MusicBrainz está temporalmente saturado. Intenta nuevamente en unos minutos."
+      });
+    }
+
     res.status(502).json({
       error: "No se pudo consultar MusicBrainz"
     });

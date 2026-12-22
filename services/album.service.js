@@ -26,3 +26,18 @@ export const eliminarAlbum = async (id) => {
     where: { id }
   });
 };
+
+export const obtenerAlbumPorId = async (id) => {
+  return prisma.album.findUnique({
+    where: { id },
+    include: {
+      artista: true,
+      canciones: {
+        orderBy: [
+          { disco: "asc" },
+          { numero: "asc" }
+        ]
+      }
+    }
+  });
+};

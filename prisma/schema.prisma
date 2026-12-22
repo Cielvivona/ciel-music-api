@@ -1,32 +1,49 @@
-
-
-
 generator client {
   provider = "prisma-client-js"
 }
-datasource db {  // este es el motor de la base de datos, en este caso postgres
+
+datasource db {
   provider = "postgresql"
 }
 
-model Artista { // Prisma genera la tabla artista en mi base de datos y genera las instrucciones SQL para crearla
-  id        Int      @id @default(autoincrement()) 
-  nombre    String
-  pais      String?
-  genero    String?
-  albums    Album[]  //array de discos por si el artista tiene varios discos
-  createdAt DateTime @default(now())
+model Artista {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  pais          String?
+  genero        String?
+  fotoUrl       String?
+  musicbrainzId String?  @unique
+  albums        Album[]
+  createdAt     DateTime @default(now())
 }
 
 model Album {
-  id          Int      @id @default(autoincrement())
-  titulo      String
-  anio        Int
-  descripcion String?
-  artistaId   Int
-  artista     Artista  @relation(fields: [artistaId], references: [id]) //relation define la relación usando una FK
-  createdAt   DateTime @default(now())
+  id               Int       @id @default(autoincrement())
+  titulo           String
+  anio             Int
+  descripcion      String?
+  portadaUrl       String?
+  musicbrainzId    String?   @unique
+  fechaLanzamiento String?
+  artistaId        Int
+  artista          Artista   @relation(fields: [artistaId], references: [id])
+  canciones        Cancion[]
+  createdAt        DateTime  @default(now())
 }
 
+model Cancion {
+  id            Int      @id @default(autoincrement())
+  titulo        String
+  numero        Int
+  disco         Int      @default(1)
+  duracion      Int?
+  musicbrainzId String?
+  albumId       Int
+  album         Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+
+  @@unique([albumId, disco, numero])
+}
 
 model Usuario {
   id        Int      @id @default(autoincrement())

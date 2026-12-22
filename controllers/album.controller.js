@@ -1,3 +1,5 @@
+import { obtenerAlbumPorId } from "../services/album.service.js";
+
 import {
   obtenerAlbums,
   crearAlbum,
@@ -113,6 +115,35 @@ export const borrarAlbum = async (req, res) => {
     console.error(error);
     res.status(500).json({
       error: "No se pudo eliminar el álbum"
+    });
+  }
+};
+
+export const detalleAlbum = async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "ID inválido"
+    });
+  }
+
+  try {
+    const album = await obtenerAlbumPorId(id);
+
+    if (!album) {
+      return res.status(404).json({
+        error: "Álbum no encontrado"
+      });
+    }
+
+    res.json(album);
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      error: "No se pudo consultar el álbum"
     });
   }
 };

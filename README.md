@@ -1,21 +1,18 @@
 # Ciel Music API
 
-API REST para la gestión de artistas y álbumes musicales,
-con integración de la API externa MusicBrainz.
+A RESTful API for managing artists, albums, and music discographies, with external music metadata integration through MusicBrainz.
 
-Proyecto desarrollado por Ciel Vivona para el curso
-Full Stack JavaScript de BIOS - Entregable 2.
+Developed as the final project for the Full Stack JavaScript course at BIOS, Uruguay — 2026.
 
-## Objetivo
+## Project Overview
 
-Desarrollar una API que permita gestionar información musical,
-almacenar artistas y sus discografías en una base de datos
-relacional y consultar información de artistas mediante
-MusicBrainz.
+Ciel Music is a full-stack music discovery and library management platform that combines a relational database, a REST API, and a React frontend.
 
-## Tecnologías utilizadas
+The application allows users to discover artists, manage music collections, explore discographies, and access album tracklists.
 
-- Node.js
+## Technologies
+
+- Node.js 24
 - JavaScript (ES Modules)
 - Express
 - PostgreSQL
@@ -26,219 +23,345 @@ MusicBrainz.
 - bcryptjs
 - MusicBrainz API
 - Node Test Runner
-- Git y GitHub
+- Git and GitHub
 
-## Arquitectura
+## Features
 
-El proyecto utiliza una arquitectura por capas para separar
-responsabilidades y facilitar el mantenimiento del código.
+- Complete CRUD operations for artists and albums.
+- User registration and authentication.
+- JWT-protected endpoints.
+- Password hashing with bcryptjs.
+- Artist search, pagination, and filtering.
+- MusicBrainz integration.
+- External API caching and retry handling.
+- Album covers and release dates.
+- Tracklists and track durations.
+- Relational data persistence.
+- Request validation and HTTP error handling.
+- Automated integration tests.
+- React frontend integration.
 
-- routes: definición de endpoints.
-- controllers: gestión de solicitudes y respuestas HTTP.
-- services: lógica de negocio y acceso a datos.
-- middlewares: autenticación mediante JWT.
-- validators: validación de datos mediante Zod.
-- lib: configuración del cliente Prisma.
-- prisma: modelos y migraciones de la base de datos.
-- tests: pruebas automatizadas.
+## Architecture
 
-## Modelo de datos
+The project follows a layered architecture to separate responsibilities and improve maintainability.
 
-### Artista
+| Directory | Responsibility |
+|---|---|
+| routes | API endpoint definitions |
+| controllers | HTTP request and response handling |
+| services | Business logic and database operations |
+| middlewares | JWT authentication |
+| validators | Request validation using Zod |
+| lib | Prisma client configuration |
+| prisma | Database schema and migrations |
+| scripts | Music metadata import and maintenance |
+| tests | Automated integration tests |
 
-- id
-- nombre
-- pais
-- genero
-- createdAt
+Request flow:
+
+Client → Routes → Middleware → Controllers → Services → Prisma → PostgreSQL
+
+## Database Model
+
+### Artista (Artist)
+
+| Field | Type |
+|---|---|
+| id | Integer — Primary Key |
+| nombre | String |
+| pais | String — Optional |
+| genero | String — Optional |
+| fotoUrl | String — Optional |
+| musicbrainzId | String — Unique, Optional |
+| createdAt | DateTime |
 
 ### Album
 
-- id
-- titulo
-- anio
-- descripcion
-- artistaId
-- createdAt
+| Field | Type |
+|---|---|
+| id | Integer — Primary Key |
+| titulo | String |
+| anio | Integer |
+| descripcion | String — Optional |
+| portadaUrl | String — Optional |
+| musicbrainzId | String — Unique, Optional |
+| fechaLanzamiento | String — Optional |
+| artistaId | Integer — Foreign Key |
+| createdAt | DateTime |
 
-### Usuario
+### Cancion (Track)
 
-- id
-- nombre
-- email
-- password
-- createdAt
+| Field | Type |
+|---|---|
+| id | Integer — Primary Key |
+| titulo | String |
+| numero | Integer |
+| disco | Integer |
+| duracion | Integer — Milliseconds, Optional |
+| musicbrainzId | String — Optional |
+| albumId | Integer — Foreign Key |
+| createdAt | DateTime |
 
-### Relación
+### Usuario (User)
 
-Existe una relación uno a muchos (1:N) entre Artista y Album.
+| Field | Type |
+|---|---|
+| id | Integer — Primary Key |
+| nombre | String |
+| email | String — Unique |
+| password | String — Hashed |
+| createdAt | DateTime |
 
-Un artista puede tener varios álbumes, mientras que cada
-álbum pertenece a un único artista.
+## Entity Relationships
 
-## Instalación
+    Artista (1) ───────── (N) Album
+                               │
+                              (1)
+                               │
+                              (N)
+                            Cancion
 
-Requisitos:
+    Usuario (Authentication)
+
+- One artist can have multiple albums.
+- Each album belongs to one artist.
+- One album can contain multiple tracks.
+- Each track belongs to one album.
+- Deleting an album automatically deletes its associated tracks.
+- Users are managed independently for authentication.
+
+## Installation and Setup
+
+### Requirements
 
 - Node.js 24
 - npm
-- Base de datos PostgreSQL
+- PostgreSQL database or Supabase account
 
-Instalar las dependencias:
+### 1. Clone the repository
+
+    git clone https://github.com/Cielvivona/ciel-music-api.git
+    cd ciel-music-api
+
+### 2. Install dependencies
 
     npm ci
 
-Crear el archivo de variables de entorno:
+### 3. Configure environment variables
 
     cp .env.example .env
 
-Configurar DIRECT_URL con las credenciales de PostgreSQL.
+Configure the following variables with your own credentials:
 
-Configurar JWT_SECRET con una clave secreta propia.
+    DIRECT_URL="postgresql://USER:PASSWORD@HOST:5432/postgres"
+    JWT_SECRET="YOUR_SECRET_KEY"
+    JWT_EXPIRES_IN="7d"
 
-Generar el cliente Prisma:
+Never commit actual credentials to the repository.
+
+### 4. Generate the Prisma client
 
     npx prisma generate --config prisma7.config.ts
 
-Aplicar las migraciones:
+### 5. Apply database migrations
 
     npx prisma migrate deploy --config prisma7.config.ts
 
+The project includes three database migrations covering the initial schema, user authentication, and discography metadata.
 
-Iniciar el servidor:
+### 6. Start the server
 
-    node server.js
+    npm start
 
-URL local:
+The API will be available at:
 
-    http://127.0.0.1:3000
+http://127.0.0.1:3000
 
-## Endpoints
+## API Endpoints
 
 ### General
 
-| Método | Ruta | Acceso |
+| Method | Endpoint | Access |
 |---|---|---|
-| GET | / | Público |
+| GET | / | Public |
 
-### Autenticación
+### Authentication
 
-| Método | Ruta | Acceso |
+| Method | Endpoint | Access |
 |---|---|---|
-| POST | /api/auth/register | Público |
-| POST | /api/auth/login | Público |
+| POST | /api/auth/register | Public |
+| POST | /api/auth/login | Public |
 
-### Artistas
+### Artists
 
-| Método | Ruta | Acceso |
+| Method | Endpoint | Access |
 |---|---|---|
-| GET | /api/db/artistas | Público |
-| POST | /api/db/artistas | Privado |
-| PUT | /api/db/artistas/:id | Privado |
-| DELETE | /api/db/artistas/:id | Privado |
+| GET | /api/db/artistas | Public |
+| GET | /api/db/artistas/:id | Public |
+| POST | /api/db/artistas | Protected |
+| PUT | /api/db/artistas/:id | Protected |
+| DELETE | /api/db/artistas/:id | Protected |
 
-### Álbumes
+The artist detail endpoint includes its associated albums.
 
-| Método | Ruta | Acceso |
+### Albums
+
+| Method | Endpoint | Access |
 |---|---|---|
-| GET | /api/db/albums | Público |
-| POST | /api/db/albums | Privado |
-| PUT | /api/db/albums/:id | Privado |
-| DELETE | /api/db/albums/:id | Privado |
+| GET | /api/db/albums | Public |
+| GET | /api/db/albums/:id | Public |
+| POST | /api/db/albums | Protected |
+| PUT | /api/db/albums/:id | Protected |
+| DELETE | /api/db/albums/:id | Protected |
+
+The album detail endpoint includes artist information and its associated tracklist.
 
 ### MusicBrainz
 
-| Método | Ruta | Acceso |
+| Method | Endpoint | Access |
 |---|---|---|
-| GET | /api/artistas?nombre=Prince | Público |
+| GET | /api/artistas?nombre=Prince | Public |
 
-La búsqueda en MusicBrainz consulta información externa
-sin almacenarla automáticamente en PostgreSQL.
+External artist searches retrieve music metadata from MusicBrainz without automatically storing the results in PostgreSQL.
 
-## Paginación y filtros
+## Pagination and Filtering
 
-El endpoint de artistas admite los siguientes parámetros:
+The artist listing endpoint supports the following query parameters:
 
-- page: número de página.
-- limit: cantidad de resultados por página.
-- nombre: filtro por nombre.
-- pais: filtro por país.
-- genero: filtro por género musical.
+| Parameter | Description |
+|---|---|
+| page | Page number |
+| limit | Results per page |
+| nombre | Filter by artist name |
+| pais | Filter by country |
+| genero | Filter by musical genre |
 
-Ejemplos:
+Examples:
 
-    GET /api/db/artistas?page=1&limit=2
+    GET /api/db/artistas?page=1&limit=10
 
     GET /api/db/artistas?genero=Rock
 
     GET /api/db/artistas?pais=Uruguay
 
-## Autenticación y seguridad
+## Authentication and Security
 
-Los usuarios pueden registrarse e iniciar sesión.
+Users can register and authenticate using their email address and password.
 
-Las contraseñas se almacenan mediante hashing con bcryptjs.
+Passwords are securely hashed using bcryptjs.
 
-Al iniciar sesión correctamente, el servidor genera un JWT.
+Successful authentication returns a JWT, which must be included in the Authorization header when accessing protected endpoints:
 
-Para acceder a las rutas privadas se debe enviar el token
-mediante el encabezado HTTP:
+    Authorization: Bearer YOUR_TOKEN
 
-    Authorization: Bearer TOKEN
+Database credentials and JWT secrets are managed through environment variables and excluded from version control.
 
-Las credenciales de PostgreSQL y la clave JWT se mantienen
-en variables de entorno excluidas del repositorio.
+CORS is configured to allow requests from the local React frontend at http://localhost:5173.
 
-## Validación de datos
+## Data Validation
 
-Se utiliza Zod para validar los datos recibidos al registrar
-usuarios, crear artistas y gestionar álbumes.
+Zod is used to validate registration, authentication, artist creation, and album management requests.
 
-Las solicitudes con datos inválidos reciben una respuesta
-HTTP 400 Bad Request.
+Invalid requests return HTTP 400 responses with error information.
 
-## Códigos de respuesta HTTP
+## HTTP Status Codes
 
-| Código | Significado |
+| Status | Description |
 |---|---|
-| 200 | Solicitud exitosa |
-| 201 | Recurso creado |
-| 204 | Recurso eliminado |
-| 400 | Datos inválidos |
-| 401 | Autenticación requerida o inválida |
-| 404 | Recurso no encontrado |
-| 409 | Conflicto |
-| 500 | Error interno del servidor |
-| 502 | Error al consultar MusicBrainz |
+| 200 | Successful request |
+| 201 | Resource created |
+| 204 | Resource deleted |
+| 400 | Invalid request data |
+| 401 | Missing or invalid authentication |
+| 404 | Resource not found |
+| 409 | Resource conflict |
+| 500 | Internal server error |
+| 502 | External API error |
+| 503 | External service temporarily unavailable |
 
-## Tests automatizados
+## MusicBrainz Integration
 
-Las pruebas utilizan el módulo nativo node:test.
+The application integrates with MusicBrainz, an open music encyclopedia, to retrieve external music metadata.
 
-Con el servidor iniciado y PostgreSQL disponible, ejecutar:
+The integration includes:
+
+- Artist discovery.
+- MusicBrainz identifiers.
+- Artist country and genre information when available.
+- Artist profile links.
+- In-memory response caching.
+- Request rate limiting.
+- Retry handling for temporary service failures.
+
+MusicBrainz availability and metadata completeness may affect external search results.
+
+## Data Import Scripts
+
+The scripts directory contains utilities developed to populate and maintain the demonstration music library.
+
+| Script | Purpose |
+|---|---|
+| asignar-portadas.js | Assign album cover paths |
+| corregir-titulos.js | Correct album titles |
+| sincronizar-discografia.js | Synchronize discography metadata |
+| vincular-musicbrainz.js | Associate MusicBrainz identifiers |
+| importar-canciones.js | Import album tracklists |
+
+These scripts were designed for the existing demonstration dataset. Some depend on specific database record IDs and should be reviewed before running them against a different database.
+
+## Automated Tests
+
+Integration tests are implemented using the native Node.js test runner.
+
+With the API server running and PostgreSQL available, execute:
 
     npm test
 
-Pruebas implementadas:
+### Test Coverage
 
-1. Funcionamiento de la página principal.
-2. Listado de artistas.
-3. Validación de paginación.
-4. Protección de rutas mediante JWT.
-5. Validación de búsqueda en MusicBrainz.
+1. Root endpoint availability.
+2. Artist listing response.
+3. Invalid pagination validation.
+4. Unauthorized artist creation.
+5. Missing MusicBrainz search parameter validation.
 
-Resultado verificado durante el desarrollo:
+### Verified Results
 
     Tests: 5
     Passed: 5
     Failed: 0
 
-Las pruebas no modifican los registros existentes.
+The implemented tests do not modify existing database records.
 
-## Autor
+## Frontend Integration
 
-Ciel Vivona
+The React frontend provides the graphical interface for the API.
 
-Productor musical y estudiante de desarrollo Full Stack.
+Frontend repository:
 
-Proyecto académico - BIOS 2026. Prof MajoMaken 
+https://github.com/Cielvivona/ciel-music-frontend
+
+Technologies:
+
+- React
+- Vite
+- React Router
+- React Hook Form
+- Zod
+- CSS
+
+Both the backend and frontend must be running to use the complete application locally.
+
+## External Data Source
+
+MusicBrainz — https://musicbrainz.org
+
+## Author
+
+**Ciel Vivona**
+
+Music Producer & Full Stack Development Student.
+
+Final Academic Project — BIOS, Uruguay, 2026.
+
+Instructor: MajoMaken.
