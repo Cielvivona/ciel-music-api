@@ -1,4 +1,10 @@
-import { obtenerArtistas, crearArtista, actualizarArtista, eliminarArtista } from "../services/artista.service.js";
+import {
+  obtenerArtistas,
+  obtenerArtistaPorId,
+  crearArtista,
+  actualizarArtista,
+  eliminarArtista
+} from "../services/artista.service.js";
 import { artistaSchema } from "../validators/artista.schema.js";
 
 export const listarArtistas = async (req, res) => {
@@ -143,6 +149,35 @@ export const borrarArtista = async (req, res) => {
     console.error(error);
     res.status(500).json({
       error: "No se pudo eliminar el artista"
+    });
+  }
+};
+
+export const detalleArtista = async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return res.status(400).json({
+        error: "ID inválido"
+      });
+    }
+
+    const artista = await obtenerArtistaPorId(id);
+
+    if (!artista) {
+      return res.status(404).json({
+        error: "Artista no encontrado"
+      });
+    }
+
+    res.json(artista);
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      error: "No se pudo obtener el artista"
     });
   }
 };

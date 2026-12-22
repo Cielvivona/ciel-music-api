@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 
 import authRoutes from "./routes/auth.routes.js";
 import artistaRoutes from "./routes/artista.routes.js";
@@ -7,6 +8,10 @@ import musicbrainzRoutes from "./routes/musicbrainz.routes.js";
 
 const app = express();
 const PORT = 3000;
+
+app.use(cors({
+  origin: "http://localhost:5173"
+}));
 
 app.use(express.json());
 

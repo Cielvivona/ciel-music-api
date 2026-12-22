@@ -39,3 +39,12 @@ export const eliminarArtista = async (id) => {
     where: { id }
   });
 };
+
+export const obtenerArtistaPorId = async (id) => {
+  return await prisma.artista.findUnique({
+    where: { id },
+    include: {
+      albums: true
+    }
+  });
+};
