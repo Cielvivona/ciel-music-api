@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+import type { Request, Response } from "express";
 import { obtenerAlbumPorId } from "../services/album.service.js";
 
 import {
@@ -9,7 +11,7 @@ import {
 
 import { albumSchema } from "../validators/album.schema.js";
 
-export const listarAlbums = async (req, res) => {
+export const listarAlbums = async (req: Request, res: Response) => {
   try {
     const albums = await obtenerAlbums();
     res.json(albums);
@@ -22,7 +24,7 @@ export const listarAlbums = async (req, res) => {
   }
 };
 
-export const registrarAlbum = async (req, res) => {
+export const registrarAlbum = async (req: Request, res: Response) => {
   try {
     const resultado = albumSchema.safeParse(req.body);
 
@@ -37,7 +39,7 @@ export const registrarAlbum = async (req, res) => {
     res.status(201).json(album);
 
   } catch (error) {
-    if (error.code === "P2003") {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
       return res.status(400).json({
         error: "El artista indicado no existe"
       });
@@ -50,7 +52,7 @@ export const registrarAlbum = async (req, res) => {
   }
 };
 
-export const modificarAlbum = async (req, res) => {
+export const modificarAlbum = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
 
@@ -73,13 +75,13 @@ export const modificarAlbum = async (req, res) => {
     res.json(album);
 
   } catch (error) {
-    if (error.code === "P2025") {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return res.status(404).json({
         error: "Álbum no encontrado"
       });
     }
 
-    if (error.code === "P2003") {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
       return res.status(400).json({
         error: "El artista indicado no existe"
       });
@@ -92,7 +94,7 @@ export const modificarAlbum = async (req, res) => {
   }
 };
 
-export const borrarAlbum = async (req, res) => {
+export const borrarAlbum = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
 
@@ -106,7 +108,7 @@ export const borrarAlbum = async (req, res) => {
     res.status(204).send();
 
   } catch (error) {
-    if (error.code === "P2025") {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return res.status(404).json({
         error: "Álbum no encontrado"
       });
@@ -119,7 +121,7 @@ export const borrarAlbum = async (req, res) => {
   }
 };
 
-export const detalleAlbum = async (req, res) => {
+export const detalleAlbum = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0) {

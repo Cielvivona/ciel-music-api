@@ -24,3 +24,4 @@ skills-lock.json
 
 # Accidental local file
 /on
+dist/

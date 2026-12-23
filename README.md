@@ -171,7 +171,7 @@ The project includes three database migrations covering the initial schema, user
 
 ### 6. Start the server
 
-    npm start
+    npm run dev
 
 The API will be available at:
 
@@ -301,17 +301,17 @@ The scripts directory contains utilities developed to populate and maintain the 
 
 | Script | Purpose |
 |---|---|
-| asignar-portadas.js | Assign album cover paths |
-| corregir-titulos.js | Correct album titles |
-| sincronizar-discografia.js | Synchronize discography metadata |
-| vincular-musicbrainz.js | Associate MusicBrainz identifiers |
-| importar-canciones.js | Import album tracklists |
+| asignar-portadas.ts | Assign album cover paths |
+| corregir-titulos.ts | Correct album titles |
+| sincronizar-discografia.ts | Synchronize discography metadata |
+| vincular-musicbrainz.ts | Associate MusicBrainz identifiers |
+| importar-canciones.ts | Import album tracklists |
 
 These scripts were designed for the existing demonstration dataset. Some depend on specific database record IDs and should be reviewed before running them against a different database.
 
 ## Automated Tests
 
-Integration tests are implemented using the native Node.js test runner.
+Integration tests are written in TypeScript using the native Node.js test runner and tsx.
 
 With the API server running and PostgreSQL available, execute:
 
@@ -365,3 +365,14 @@ Music Producer & Full Stack Development Student.
 Final Academic Project — BIOS, Uruguay, 2026.
 
 Instructor: MajoMaken.
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the TypeScript development server with automatic reload. |
+| `npm run typecheck` | Checks TypeScript types without emitting files. |
+| `npm run build` | Compiles TypeScript into the dist directory. |
+| `npm start` | Runs the compiled production server. |
+| `npm test` | Runs the automated API integration tests. |
+
+For production, run `npm run build` before `npm start`.

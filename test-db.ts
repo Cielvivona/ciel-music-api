@@ -7,7 +7,7 @@ try {
   console.log("Conexión con Supabase exitosa");
   console.log("Artistas encontrados:", artistas);
 } catch (error) {
-  console.error("Error:", error.message);
+  console.error("Error:", error instanceof Error ? error.message : String(error));
 } finally {
   await prisma.$disconnect();
 }

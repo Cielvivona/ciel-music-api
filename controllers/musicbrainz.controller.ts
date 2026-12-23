@@ -1,6 +1,14 @@
-import { buscarArtistas } from "../services/musicbrainz.service.js";
+import type { Request, Response } from "express";
 
-export const consultarArtistas = async (req, res) => {
+import {
+  buscarArtistas,
+  MusicBrainzError
+} from "../services/musicbrainz.service.js";
+
+export const consultarArtistas = async (
+  req: Request,
+  res: Response
+) => {
   const nombre = req.query.nombre;
 
   if (typeof nombre !== "string" || !nombre.trim()) {
@@ -15,9 +23,14 @@ export const consultarArtistas = async (req, res) => {
     res.json(resultado);
 
   } catch (error) {
-    console.error(error.message);
+    console.error(
+      error instanceof Error ? error.message : error
+    );
 
-    if ([429, 503].includes(error.status)) {
+    if (
+      error instanceof MusicBrainzError &&
+      [429, 503].includes(error.status)
+    ) {
       return res.status(503).json({
         error: "MusicBrainz está temporalmente saturado. Intenta nuevamente en unos minutos."
       });

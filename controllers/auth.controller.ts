@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+import type { Request, Response } from "express";
 import {
   crearUsuario,
   buscarUsuario,
@@ -7,7 +9,7 @@ import {
 
 import { usuarioSchema } from "../validators/usuario.schema.js";
 
-export const registrarUsuario = async (req, res) => {
+export const registrarUsuario = async (req: Request, res: Response) => {
   try {
     const resultado = usuarioSchema.safeParse(req.body);
 
@@ -26,7 +28,7 @@ export const registrarUsuario = async (req, res) => {
     });
 
   } catch (error) {
-    if (error.code === "P2002") {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return res.status(409).json({
         error: "El correo electrónico ya está registrado"
       });
@@ -40,7 +42,7 @@ export const registrarUsuario = async (req, res) => {
   }
 };
 
-export const iniciarSesion = async (req, res) => {
+export const iniciarSesion = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body ?? {};
 

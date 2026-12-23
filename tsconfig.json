@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": ".",
+    "outDir": "./dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmitOnError": true
+  },
+"include": [
+  "server.ts",
+  "controllers/**/*.ts",
+  "services/**/*.ts",
+  "routes/**/*.ts",
+  "middlewares/**/*.ts",
+  "validators/**/*.ts",
+  "lib/**/*.ts",
+  "types/**/*.ts",
+  "scripts/**/*.ts",
+  "tests/**/*.ts",
+  "test-db.ts",
+  "prisma7.config.ts"
+],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "generated"
+  ]
+}

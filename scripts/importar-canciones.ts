@@ -1,10 +1,37 @@
 import "dotenv/config";
 import prisma from "../lib/prisma.js";
 
-const esperar = ms =>
+interface MusicBrainzRelease {
+  id: string;
+  status?: string;
+}
+
+interface MusicBrainzReleases {
+  releases: MusicBrainzRelease[];
+}
+
+interface MusicBrainzTrack {
+  id: string;
+  title: string;
+  position: number;
+  length?: number | null;
+  recording: {
+    title: string;
+    length?: number | null;
+  };
+}
+
+interface MusicBrainzReleaseDetail {
+  media?: {
+    position: number;
+    tracks?: MusicBrainzTrack[];
+  }[];
+}
+
+const esperar = (ms: number) =>
   new Promise(resolve => setTimeout(resolve, ms));
 
-async function consultar(url) {
+async function consultar<T>(url: string): Promise<T> {
   for (let intento = 0; intento < 3; intento++) {
     await esperar(1200);
 
@@ -42,7 +69,7 @@ async function main() {
     console.log(`Consultando: ${album.titulo}`);
 
     try {
-      const datos = await consultar(
+      const datos = await consultar<MusicBrainzReleases>(
         `https://musicbrainz.org/ws/2/release?release-group=${album.musicbrainzId}&fmt=json&limit=25`
       );
 
@@ -55,7 +82,7 @@ async function main() {
         continue;
       }
 
-      const detalle = await consultar(
+      const detalle = await consultar<MusicBrainzReleaseDetail>(
         `https://musicbrainz.org/ws/2/release/${release.id}?inc=recordings&fmt=json`
       );
 
@@ -104,7 +131,7 @@ async function main() {
       );
 
     } catch (error) {
-      console.error(`${album.titulo}: ${error.message}`);
+      console.error(`${album.titulo}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 }

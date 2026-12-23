@@ -1,6 +1,11 @@
 import prisma from "../lib/prisma.js";
+import type { Prisma } from "@prisma/client";
 
-export const obtenerArtistas = async (page, limit, filtros) => {
+export const obtenerArtistas = async (
+  page: number,
+  limit: number,
+  filtros: Prisma.ArtistaWhereInput
+) => {
   const artistas = await prisma.artista.findMany({
     where: filtros,
     skip: (page - 1) * limit,
@@ -21,26 +26,31 @@ export const obtenerArtistas = async (page, limit, filtros) => {
   };
 };
 
-export const crearArtista = async (data) => {
+export const crearArtista = async (
+  data: Prisma.ArtistaCreateInput
+) => {
   return await prisma.artista.create({
     data
   });
 };
 
-export const actualizarArtista = async (id, data) => {
+export const actualizarArtista = async (
+  id: number,
+  data: Prisma.ArtistaUpdateInput
+) => {
   return await prisma.artista.update({
     where: { id },
     data
   });
 };
 
-export const eliminarArtista = async (id) => {
+export const eliminarArtista = async (id: number) => {
   return await prisma.artista.delete({
     where: { id }
   });
 };
 
-export const obtenerArtistaPorId = async (id) => {
+export const obtenerArtistaPorId = async (id: number) => {
   return await prisma.artista.findUnique({
     where: { id },
     include: {
